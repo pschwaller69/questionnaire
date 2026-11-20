@@ -1,5 +1,6 @@
 <?php
 date_default_timezone_set('Europe/Paris');
+require_once __DIR__ . '/version.php';
 // Définition du questionnaire — modifier ici pour ajouter/retirer des questions.
 // Attention : changer les clés après le début de la collecte décale les colonnes du CSV.
 

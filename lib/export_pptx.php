@@ -169,7 +169,7 @@ function generer_pptx(array $S, string $chemin): void {
         $d->rect(84, 370, 90, 6, PP_ACCENT);
         $d->texte(80, 400, 500, 110, (string)$S['total'], ['taille' => 72, 'gras' => true, 'couleur' => PP_OR]);
         $d->texte(80, 505, 600, 40, $S['total'] > 1 ? 'réponses reçues' : 'réponse reçue', ['taille' => 22, 'couleur' => 'FFFFFF']);
-        $d->texte(80, 600, 1100, 30, $S['periode'] . '  ·  Résultats au ' . $S['genere'], ['taille' => 14, 'couleur' => 'D9CFC7']);
+        $d->texte(80, 600, 1100, 30, $S['periode'] . '  ·  Résultats au ' . $S['genere'] . '  ·  v' . VERSION,['taille' => 14, 'couleur' => 'D9CFC7']);
     };
 
     if ($S['total'] > 0) {

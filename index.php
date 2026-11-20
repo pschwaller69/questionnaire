@@ -335,6 +335,6 @@ document.querySelectorAll('.notes').forEach(function (g) {
 </script>
 <?php endif; ?>
 </main>
-<footer><?= h(ASSO) ?> · Questionnaire adhérents <?= date('Y') ?></footer>
+<footer><?= h(ASSO) ?> · Questionnaire adhérents <?= date('Y') ?> · <span title="Mise à jour du <?= h(VERSION_DATE) ?>">v<?= h(VERSION) ?></span></footer>
 </body>
 </html>

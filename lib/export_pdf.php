@@ -109,7 +109,7 @@ function generer_pdf(array $S): string {
     $pdf->SetAutoPageBreak(true, 18);
     $pdf->SetTitle(pdf_txt('Résultats — ' . TITRE), false);
     $pdf->SetAuthor(pdf_txt(ASSO), false);
-    $pdf->pied = ASSO . ' · Résultats du questionnaire adhérents · généré le ' . $S['genere'];
+    $pdf->pied = ASSO . ' · Résultats du questionnaire adhérents · généré le ' . $S['genere'] . ' · v' . VERSION;
     $pdf->AddPage();
     $L = $pdf->GetPageWidth() - 30;
 

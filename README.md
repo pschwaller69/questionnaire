@@ -63,4 +63,19 @@ Bon à savoir
 - Si les colonnes changent alors que des réponses existent déjà, le CSV est converti
   automatiquement au nouveau format (une copie de l'ancien est gardée dans data/).
 
+Version et mises à jour
+-----------------------
+Le numéro de version est affiché en bas du questionnaire, en bas de la page des
+résultats, sur l'écran de connexion, dans le pied du PDF et sur la couverture du
+PowerPoint. Il est défini dans version.php.
+Après un « Update from Remote » dans cPanel, rechargez la page : le numéro doit
+correspondre à la dernière version ci-dessous. L'appli installée se met à jour
+toute seule (dans les 30 s si elle est ouverte).
+
+Historique
+- 1.3.0 (20/11/2026) : numéro de version affiché partout, mise à jour automatique de l'appli
+- 1.2.0 (20/11/2026) : export PDF et PowerPoint, mode projection, suivi en direct, appli installable
+- 1.1.0 (20/11/2026) : contact bénévoles (prénom, e-mail, téléphone), clôture au 20 décembre
+- 1.0.0 (13/11/2026) : première version du questionnaire et de la page des résultats
+
 Licences : FPDF (lib/fpdf, licence libre, voir lib/fpdf/license.txt).

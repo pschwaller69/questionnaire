@@ -34,7 +34,7 @@ if (isset($_GET['etat'])) {
     header('Content-Type: application/json; charset=utf-8');
     if (!$connecte) { http_response_code(401); echo '{"erreur":"non connecté"}'; exit; }
     clearstatcache(true, FICHIER_CSV);
-    echo json_encode(['total' => count(lire_reponses()), 'modif' => is_file(FICHIER_CSV) ? filemtime(FICHIER_CSV) : 0]);
+    echo json_encode(['total' => count(lire_reponses()), 'modif' => is_file(FICHIER_CSV) ? filemtime(FICHIER_CSV) : 0, 'version' => VERSION]);
     exit;
 }
 
@@ -123,6 +123,7 @@ ul.libre li{margin:.4rem 0}
 .login input{width:100%;font:inherit;padding:.7rem;border:1.5px solid var(--ligne);border-radius:10px;margin:.6rem 0}
 .login button{width:100%;padding:.75rem;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .msg{color:#8a2a17;margin:.3rem 0 0}
+.pied{text-align:center;color:var(--doux);font-size:.82rem;padding:0 1rem calc(1.5rem + env(safe-area-inset-bottom));margin-top:-1.5rem}
 .toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--encre);color:#fff;padding:.6rem 1rem;border-radius:10px;font-size:.9rem;box-shadow:0 4px 14px rgba(0,0,0,.2);z-index:9}
 .toast[hidden]{display:none}
 .installer[hidden]{display:none}
@@ -161,6 +162,7 @@ html.projection .kpi{font-size:4rem}
       <button type="submit">Accéder</button>
       <?php if ($msg): ?><p class="msg"><?= h($msg) ?></p><?php endif; ?>
       <p class="vide" style="font-size:.85rem;margin-top:.8rem">La connexion est mémorisée 60 jours sur cet appareil.</p>
+      <p class="vide" style="font-size:.8rem;margin-top:.4rem">Version <?= h(VERSION) ?> du <?= h(VERSION_DATE) ?></p>
     </form>
   </div></main>
 <?php else: ?>
@@ -244,12 +246,13 @@ html.projection .kpi{font-size:4rem}
     </table></div><?php endif; ?>
   </section>
 </main>
+<footer class="pied"><?= h(ASSO) ?> · Résultats du questionnaire · version <?= h(VERSION) ?> du <?= h(VERSION_DATE) ?></footer>
 <div class="toast" id="toast" hidden></div>
 
 <script>
 (function () {
   var html = document.documentElement;
-  var modif = <?= (int)$modif ?>, total = <?= (int)$S['total'] ?>;
+  var modif = <?= (int)$modif ?>, total = <?= (int)$S['total'] ?>, version = <?= json_encode(VERSION) ?>;
   var toast = document.getElementById('toast');
   function afficher(msg) { toast.textContent = msg; toast.hidden = false; clearTimeout(afficher.t); afficher.t = setTimeout(function () { toast.hidden = true; }, 4000); }
   function heure() { return new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
@@ -278,7 +281,11 @@ html.projection .kpi{font-size:4rem}
       .then(function (r) { if (r.status === 401) { location.reload(); throw 0; } return r.json(); })
       .then(function (j) {
         direct.classList.remove('horsligne');
-        if (j.modif !== modif || j.total !== total) {
+        if (j.version && j.version !== version) {
+          // Nouvelle version déployée sur le serveur : on recharge pour la prendre.
+          try { sessionStorage.setItem('bc_toast', 'Application mise à jour en v' + j.version); } catch (e) {}
+          location.reload();
+        } else if (j.modif !== modif || j.total !== total) {
           var nouv = j.total - total;
           try { sessionStorage.setItem('bc_toast', nouv > 0 ? (nouv > 1 ? nouv + ' nouvelles réponses' : '1 nouvelle réponse') : 'Résultats mis à jour'); } catch (e) {}
           location.reload();
@@ -293,7 +300,7 @@ html.projection .kpi{font-size:4rem}
   try { var t = sessionStorage.getItem('bc_toast'); if (t) { sessionStorage.removeItem('bc_toast'); afficher('🎉 ' + t); } } catch (e) {}
 
   // --- Application installable ---
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=<?= rawurlencode(VERSION) ?>').catch(function () {});
   var invite = null, btn = document.getElementById('installer');
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); invite = e; btn.hidden = false; });
   btn.addEventListener('click', function () {

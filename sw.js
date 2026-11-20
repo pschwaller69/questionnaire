@@ -3,7 +3,10 @@
 //   Le questionnaire public (index.php) et les exports passent directement par le réseau.
 // - Résultats : toujours le réseau d'abord ; la dernière version vue est gardée pour
 //   pouvoir la consulter hors connexion.
-const CACHE = 'bc-resultats-v1';
+// Le numéro de version (version.php) est passé à l'enregistrement : sw.js?v=1.3.0
+// → chaque nouvelle version installe un nouveau service worker et vide l'ancien cache.
+const VERSION = new URL(self.location.href).searchParams.get('v') || '0';
+const CACHE = 'bc-resultats-' + VERSION;
 const STATIQUES = ['manifest.webmanifest', 'icones/icone-192.png', 'icones/icone-512.png'];
 
 self.addEventListener('install', (e) => {
