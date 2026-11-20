@@ -67,11 +67,28 @@ const CHOIX = [
 ];
 
 // Champs texte libres.
+// 'contact' => true : champ affiché seulement si on répond Oui / Peut-être au bénévolat.
+// Les nouvelles colonnes sont ajoutées EN FIN de liste pour ne pas décaler le CSV existant.
 const TEXTES = [
     'suggestion' => ['section' => 5, 'type' => 'text',     'label' => 'Un groupe ou un artiste à nous suggérer ?', 'max' => 300],
-    'email'      => ['section' => 5, 'type' => 'email',    'label' => 'Votre e-mail (facultatif, si vous voulez être recontacté pour le bénévolat)', 'max' => 150],
+    'email'      => ['section' => 5, 'type' => 'email',    'label' => 'Votre e-mail', 'max' => 150, 'contact' => true],
     'remarques'  => ['section' => 5, 'type' => 'textarea', 'label' => 'Autres remarques ou idées', 'max' => 2000],
+    'prenom'     => ['section' => 5, 'type' => 'text',     'label' => 'Votre prénom (et nom si vous le souhaitez)', 'max' => 80, 'contact' => true],
+    'telephone'  => ['section' => 5, 'type' => 'tel',      'label' => 'Votre téléphone (facultatif)', 'max' => 20, 'contact' => true],
 ];
+
+// Après cette date, le questionnaire n'accepte plus de réponses (heure de Paris).
+const DATE_CLOTURE = '2026-12-20 23:59:59';
+
+function questionnaire_clos(): bool {
+    return time() > strtotime(DATE_CLOTURE);
+}
+
+function date_cloture_lisible(): string {
+    $mois = [1 => 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    $t = strtotime(DATE_CLOTURE);
+    return (int)date('j', $t) . ' ' . $mois[(int)date('n', $t)];
+}
 
 const SECTIONS = [
     1 => 'Votre participation',

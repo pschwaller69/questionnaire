@@ -89,8 +89,15 @@ $textes = ['suggestion' => [], 'remarques' => []];
 $benevoles = [];
 foreach ($reponses as $r) {
     foreach ($textes as $k => $_) if (trim($r[$k] ?? '') !== '') $textes[$k][] = ltrim($r[$k], "'");
-    if (($r['benevole'] ?? '') !== 'Non' && trim($r['email'] ?? '') !== '') {
-        $benevoles[] = ['email' => $r['email'], 'rep' => $r['benevole'] ?: '—'];
+    $mail = trim($r['email'] ?? '');
+    $tel  = ltrim(trim($r['telephone'] ?? ''), "'");
+    if (($r['benevole'] ?? '') !== 'Non' && ($mail !== '' || $tel !== '' || trim($r['prenom'] ?? '') !== '')) {
+        $benevoles[] = [
+            'prenom' => ltrim(trim($r['prenom'] ?? ''), "'"),
+            'email'  => $mail,
+            'tel'    => $tel,
+            'rep'    => $r['benevole'] ?: '—',
+        ];
     }
 }
 
@@ -160,7 +167,8 @@ ul.libre li{margin:.35rem 0}
 </div></header>
 <main>
   <div class="grid">
-    <section class="card"><h2>Réponses reçues</h2><div class="kpi"><?= $total ?></div></section>
+    <section class="card"><h2>Réponses reçues</h2><div class="kpi"><?= $total ?></div>
+      <p class="vide" style="margin:.6rem 0 0"><?= questionnaire_clos() ? 'Questionnaire clôturé le ' : 'Ouvert jusqu\'au ' ?><?= h(date_cloture_lisible()) ?></p></section>
     <?php $s = $stats['participation']; ?>
     <section class="card"><h2>Participation en 2026</h2>
       <?php foreach ($s['c'] as $opt => $n): $p = $s['repondu'] ? $n / $s['repondu'] * 100 : 0; ?>
@@ -207,7 +215,17 @@ ul.libre li{margin:.35rem 0}
     </section>
     <section class="card"><h2>Bénévoles avec contact (<?= count($benevoles) ?>)</h2>
       <?php if (!$benevoles): ?><p class="vide">Personne pour le moment.</p><?php else: ?>
-      <ul class="libre"><?php foreach ($benevoles as $b): ?><li><?= h($b['email']) ?> <span class="vide">(<?= h($b['rep']) ?>)</span></li><?php endforeach; ?></ul><?php endif; ?>
+      <div class="scroll"><table>
+        <tr><th>Prénom</th><th>E-mail</th><th>Téléphone</th><th>Réponse</th></tr>
+        <?php foreach ($benevoles as $b): ?>
+        <tr>
+          <td><?= $b['prenom'] !== '' ? h($b['prenom']) : '<span class="vide">—</span>' ?></td>
+          <td><?= $b['email'] !== '' ? '<a href="mailto:' . h($b['email']) . '">' . h($b['email']) . '</a>' : '<span class="vide">—</span>' ?></td>
+          <td style="white-space:nowrap"><?= $b['tel'] !== '' ? h($b['tel']) : '<span class="vide">—</span>' ?></td>
+          <td><?= h($b['rep']) ?></td>
+        </tr>
+        <?php endforeach; ?>
+      </table></div><?php endif; ?>
     </section>
   </div>
 

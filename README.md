@@ -30,7 +30,15 @@ CA        : https://votre-site/questionnaire-2027/resultats.php
 
 Bon à savoir
 ------------
-- Le questionnaire est anonyme : aucune IP n'est enregistrée. L'e-mail est facultatif.
+- Clôture automatique le 20 décembre 2026 à minuit (DATE_CLOTURE dans questions.php).
+  Après cette date, la page affiche « Le questionnaire est terminé » et n'enregistre plus rien.
+- Bénévolat : le prénom, l'e-mail et le téléphone ne sont demandés qu'à ceux qui
+  répondent Oui ou Peut-être. S'ils ne laissent ni e-mail ni téléphone, un rappel
+  s'affiche (ils peuvent quand même envoyer). La liste est dans resultats.php.
+- Le questionnaire est anonyme : aucune IP n'est enregistrée. Les coordonnées ne sont
+  conservées que pour les bénévoles.
+- Si les colonnes changent alors que des réponses existent déjà, le CSV est converti
+  automatiquement au nouveau format (une copie de l'ancien est gardée dans data/).
 - Un cookie affiche « déjà répondu » sur l'appareil après envoi. Un lien
   permet quand même à une autre personne du foyer de répondre.
 - Anti-robots : champ piège invisible + délai minimum de 4 secondes.

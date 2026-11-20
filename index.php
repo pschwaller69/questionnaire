@@ -14,7 +14,9 @@ function nettoyer_texte(string $v, int $max): string {
     return $v;
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if (questionnaire_clos()) {
+    $etat = 'clos';
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $pot = (string)($_POST['site_web'] ?? '');
     $ts  = (int)($_POST['ts'] ?? 0);
     if ($pot !== '' || $ts === 0 || time() - $ts < 4) {
@@ -46,27 +48,55 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
+        $benevoleOk = in_array($ligne['benevole'], ['Oui', 'Peut-être'], true);
         foreach (TEXTES as $k => $q) {
+            if (!empty($q['contact']) && !$benevoleOk) { $ligne[$k] = ''; continue; }
+            if ($k === 'telephone') {
+                $tel = trim((string)($_POST[$k] ?? ''));
+                $ligne[$k] = preg_match('/^\+?[0-9 .()-]{6,20}$/', $tel) ? $tel : '';
+                continue;
+            }
             $ligne[$k] = nettoyer_texte((string)($_POST[$k] ?? ''), $q['max']);
         }
         if ($ligne['email'] !== '' && !filter_var($ligne['email'], FILTER_VALIDATE_EMAIL)) {
-            $ligne['email'] = '';
+            $erreur = "L'adresse e-mail saisie ne semble pas valide. Corrigez-la ou laissez le champ vide.";
         }
 
         if ($nbNotes === 0) {
             $erreur = 'Merci de noter au moins un type de spectacle avant d\'envoyer.';
-        } else {
+        } elseif ($erreur === '') {
             $dir = dirname(FICHIER_CSV);
             if (!is_dir($dir)) @mkdir($dir, 0750, true);
-            $fp = @fopen(FICHIER_CSV, 'a');
+            $fp = @fopen(FICHIER_CSV, 'c+');
             if ($fp === false) {
                 $erreur = "Désolé, votre réponse n'a pas pu être enregistrée (problème sur le serveur). Réessayez plus tard.";
             } else {
                 flock($fp, LOCK_EX);
-                clearstatcache(true, FICHIER_CSV);
+                $cols = colonnes_csv();
                 if (fstat($fp)['size'] === 0) {
                     fwrite($fp, "\xEF\xBB\xBF"); // BOM UTF-8 pour Excel
-                    fputcsv($fp, colonnes_csv(), ';', '"', '');
+                    fputcsv($fp, $cols, ';', '"', '');
+                } else {
+                    // Si les colonnes ont changé depuis les premières réponses, on réécrit le fichier
+                    // avec le nouvel en-tête (correspondance par nom de colonne, rien n'est perdu).
+                    rewind($fp);
+                    $ancien = fgetcsv($fp, 0, ';', '"', '') ?: [];
+                    if ($ancien) $ancien[0] = preg_replace('/^\xEF\xBB\xBF/', '', $ancien[0]);
+                    if ($ancien !== $cols) {
+                        $lignes = [];
+                        while (($r = fgetcsv($fp, 0, ';', '"', '')) !== false) {
+                            if (count($r) !== count($ancien)) continue;
+                            $a = array_combine($ancien, $r);
+                            $lignes[] = array_map(fn($c) => $a[$c] ?? '', $cols);
+                        }
+                        @copy(FICHIER_CSV, FICHIER_CSV . '.sauvegarde-' . date('Ymd-His'));
+                        ftruncate($fp, 0);
+                        rewind($fp);
+                        fwrite($fp, "\xEF\xBB\xBF");
+                        fputcsv($fp, $cols, ';', '"', '');
+                        foreach ($lignes as $l) fputcsv($fp, $l, ';', '"', '');
+                    }
+                    fseek($fp, 0, SEEK_END);
                 }
                 $row = [];
                 foreach (colonnes_csv() as $c) $row[] = $ligne[$c] ?? '';
@@ -117,7 +147,8 @@ function rendre_texte(string $k, array $q, array $old): void {
     if ($q['type'] === 'textarea') {
         echo '<textarea id="' . h($k) . '" name="' . h($k) . '" maxlength="' . $q['max'] . '" rows="4">' . $v . '</textarea>';
     } else {
-        echo '<input type="' . h($q['type']) . '" id="' . h($k) . '" name="' . h($k) . '" maxlength="' . $q['max'] . '" value="' . $v . '">';
+        $auto = ['email' => 'email', 'telephone' => 'tel', 'prenom' => 'name'][$k] ?? 'off';
+        echo '<input type="' . h($q['type']) . '" id="' . h($k) . '" name="' . h($k) . '" maxlength="' . $q['max'] . '" autocomplete="' . $auto . '" value="' . $v . '">';
     }
     echo '</div>';
 }
@@ -154,8 +185,15 @@ legend,.lbl{display:block;font-weight:600;margin-bottom:.5rem;padding:0}
 .pills label:hover{border-color:var(--accent)}
 .pills input:checked+label{background:var(--accent);border-color:var(--accent);color:#fff}
 .pills input:focus-visible+label,.notes input:focus-visible+label{outline:2px solid var(--accent2);outline-offset:2px}
-input[type=text],input[type=email],textarea{width:100%;font:inherit;padding:.65rem .8rem;border:1.5px solid var(--ligne);border-radius:10px;background:#fff}
-input[type=text]:focus,input[type=email]:focus,textarea:focus{outline:none;border-color:var(--accent)}
+input[type=text],input[type=email],input[type=tel],textarea{width:100%;font:inherit;padding:.65rem .8rem;border:1.5px solid var(--ligne);border-radius:10px;background:#fff}
+input[type=text]:focus,input[type=email]:focus,input[type=tel]:focus,textarea:focus{outline:none;border-color:var(--accent)}
+.contact{background:var(--sel);border-radius:12px;padding:1rem 1rem .4rem;margin:-.4rem 0 1.3rem}
+.contact[hidden]{display:none}
+.contact .q{margin-bottom:.9rem}
+.contact-titre{font-weight:600;margin:0 0 .8rem}
+.contact-note{font-size:.85rem;color:var(--doux);margin:0 0 .7rem}
+.rappel{background:#fff4d6;border:1px solid var(--accent2);border-radius:10px;padding:.7rem .9rem;margin:0 0 .7rem;font-size:.92rem}
+.rappel[hidden]{display:none}
 .aide{color:var(--doux);font-size:.92rem;margin:-.4rem 0 1rem}
 .echelle{display:flex;justify-content:space-between;font-size:.8rem;color:var(--doux);margin:0 0 .3rem auto;width:14.5rem}
 .groupe{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:1.2rem 0 .3rem}
@@ -186,10 +224,16 @@ footer{text-align:center;color:var(--doux);font-size:.85rem;padding-bottom:2rem}
 <header>
   <div class="asso"><?= h(ASSO) ?></div>
   <h1><?= h(TITRE) ?></h1>
-  <p>Aidez-nous à construire la programmation de l'an prochain ! Le questionnaire est anonyme et prend environ 3 minutes.</p>
+  <p>Aidez-nous à construire la programmation de l'an prochain ! Le questionnaire est anonyme et prend environ 3 minutes.<?php if (!questionnaire_clos()): ?> Réponses jusqu'au <?= h(date_cloture_lisible()) ?>.<?php endif; ?></p>
 </header>
 <main>
-<?php if ($etat === 'merci'): ?>
+<?php if ($etat === 'clos'): ?>
+  <section class="card fin">
+    <div class="big">🎭</div>
+    <h2 style="justify-content:center">Le questionnaire est terminé</h2>
+    <p>Merci à toutes celles et ceux qui ont répondu ! Rendez-vous bientôt pour découvrir la programmation 2027.</p>
+  </section>
+<?php elseif ($etat === 'merci'): ?>
   <section class="card fin">
     <div class="big">🎉</div>
     <h2 style="justify-content:center">Merci pour votre réponse !</h2>
@@ -228,16 +272,53 @@ footer{text-align:center;color:var(--doux);font-size:.85rem;padding-bottom:2rem}
     <?php endforeach; ?>
   </section>
 
-  <?php foreach ([3, 4, 5] as $s): section_ouvre($s);
+  <?php foreach ([3, 4] as $s): section_ouvre($s);
       foreach (CHOIX as $k => $q) if ($q['section'] === $s) rendre_choix($k, $q, $old);
-      foreach (TEXTES as $k => $q) if ($q['section'] === $s) rendre_texte($k, $q, $old);
+      foreach (TEXTES as $k => $q) if ($q['section'] === $s && empty($q['contact'])) rendre_texte($k, $q, $old);
       echo '</section>';
   endforeach; ?>
+
+  <?php section_ouvre(5);
+      rendre_choix('soirees_libres', CHOIX['soirees_libres'], $old);
+      rendre_texte('suggestion', TEXTES['suggestion'], $old);
+      rendre_choix('benevole', CHOIX['benevole'], $old);
+      $contactVisible = in_array($old['benevole'] ?? '', ['Oui', 'Peut-être'], true); ?>
+    <div class="contact" id="contact"<?= $contactVisible ? '' : ' hidden' ?>>
+      <p class="contact-titre">Super, merci ! Laissez-nous un moyen de vous joindre :</p>
+      <?php foreach (['prenom', 'email', 'telephone'] as $k) rendre_texte($k, TEXTES[$k], $old); ?>
+      <p class="contact-note">Ces coordonnées servent uniquement à vous recontacter pour le bénévolat. Le reste de vos réponses reste anonyme.</p>
+      <div class="rappel" id="rappel" role="alert" hidden>Vous n'avez laissé ni e-mail ni téléphone : nous ne pourrons pas vous recontacter. Complétez un des deux champs, ou cliquez à nouveau sur « Envoyer » pour envoyer quand même.</div>
+    </div>
+  <?php rendre_texte('remarques', TEXTES['remarques'], $old); ?>
+  </section>
 
   <button type="submit" class="envoyer">Envoyer mes réponses</button>
 </form>
 <script>
 // Un second clic sur une note déjà cochée l'efface (pour revenir à « sans avis »).
+// Bloc contact bénévole : visible seulement pour Oui / Peut-être.
+(function () {
+  var bloc = document.getElementById('contact'), rappel = document.getElementById('rappel');
+  var form = bloc && bloc.closest('form'); if (!form) return;
+  var dejaPrevenu = false;
+  function choix() { var c = form.querySelector('input[name="benevole"]:checked'); return c ? c.value : ''; }
+  function maj() { bloc.hidden = !(choix() === 'Oui' || choix() === 'Peut-être'); if (bloc.hidden) rappel.hidden = true; }
+  form.querySelectorAll('input[name="benevole"]').forEach(function (r) { r.addEventListener('change', maj); });
+  ['email', 'telephone'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', function () { rappel.hidden = true; });
+  });
+  form.addEventListener('submit', function (e) {
+    if (bloc.hidden || dejaPrevenu) return;
+    var mail = document.getElementById('email').value.trim(), tel = document.getElementById('telephone').value.trim();
+    if (!mail && !tel) {
+      e.preventDefault(); dejaPrevenu = true; rappel.hidden = false;
+      bloc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('email').focus({ preventScroll: true });
+    }
+  });
+  maj();
+})();
+
 document.querySelectorAll('.notes').forEach(function (g) {
   var avant = null;
   g.addEventListener('pointerdown', function (e) {
