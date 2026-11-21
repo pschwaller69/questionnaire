@@ -73,6 +73,7 @@ correspondre à la dernière version ci-dessous. L'appli installée se met à jo
 toute seule (dans les 30 s si elle est ouverte).
 
 Historique
+- 1.3.1 (21/11/2026) : choix « Sans objet » pour la question sur les enfants
 - 1.3.0 (20/11/2026) : numéro de version affiché partout, mise à jour automatique de l'appli
 - 1.2.0 (20/11/2026) : export PDF et PowerPoint, mode projection, suivi en direct, appli installable
 - 1.1.0 (20/11/2026) : contact bénévoles (prénom, e-mail, téléphone), clôture au 20 décembre

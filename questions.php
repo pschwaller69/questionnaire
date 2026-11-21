@@ -60,7 +60,7 @@ const CHOIX = [
     'prix' => ['section' => 4, 'type' => 'radio', 'label' => "Quel prix d'entrée vous paraît acceptable ?",
         'options' => ['Gratuit seulement', "Jusqu'à 10 €", '10 à 15 €', '15 à 20 €', 'Plus de 20 €']],
     'enfants' => ['section' => 4, 'type' => 'radio', 'label' => 'Viendriez-vous avec des enfants ?',
-        'options' => ['Oui', 'Non']],
+        'options' => ['Oui', 'Non', 'Sans objet']],
     'soirees_libres' => ['section' => 5, 'type' => 'radio', 'label' => 'Les « soirées libres » sans programmation vous intéressent-elles ?',
         'options' => ['Oui', 'Non', 'Pourquoi pas']],
     'benevole' => ['section' => 5, 'type' => 'radio', 'label' => 'Seriez-vous prêt(e) à donner un coup de main bénévole ?',
