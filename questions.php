@@ -79,7 +79,7 @@ const TEXTES = [
 ];
 
 // Après cette date, le questionnaire n'accepte plus de réponses (heure de Paris).
-const DATE_CLOTURE = '2026-12-20 23:59:59';
+const DATE_CLOTURE = '2026-12-31 23:59:59';
 
 function questionnaire_clos(): bool {
     return time() > strtotime(DATE_CLOTURE);

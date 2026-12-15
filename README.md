@@ -49,7 +49,7 @@ Installer l'application « Résultats B&C »
 
 Bon à savoir
 ------------
-- Clôture automatique le 20 décembre 2026 à minuit (DATE_CLOTURE dans questions.php).
+- Clôture automatique le 31 décembre 2026 à minuit (DATE_CLOTURE dans questions.php).
   Après cette date, la page affiche « Le questionnaire est terminé » et n'enregistre plus rien.
 - Bénévolat : le prénom, l'e-mail et le téléphone ne sont demandés qu'à ceux qui
   répondent Oui ou Peut-être. S'ils ne laissent ni e-mail ni téléphone, un rappel
@@ -73,6 +73,7 @@ correspondre à la dernière version ci-dessous. L'appli installée se met à jo
 toute seule (dans les 30 s si elle est ouverte).
 
 Historique
+- 1.3.2 (15/12/2026) : questionnaire prolongé jusqu'au 31 décembre
 - 1.3.1 (21/11/2026) : choix « Sans objet » pour la question sur les enfants
 - 1.3.0 (20/11/2026) : numéro de version affiché partout, mise à jour automatique de l'appli
 - 1.2.0 (20/11/2026) : export PDF et PowerPoint, mode projection, suivi en direct, appli installable
